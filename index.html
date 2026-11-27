@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TURKEY 2023 — When the Earth Shook</title>
+  <meta name="description" content="Documentar digital interactiv despre cutremurele devastatoare din Turcia din 6 februarie 2023.">
+  <meta name="theme-color" content="#101923">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300;1,9..144,400&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="is-intro">
+
+  <!-- ============ INTERFAȚĂ GLOBALĂ ============ -->
+  <div class="progress" aria-hidden="true"><span class="progress__bar"></span></div>
+
+  <header class="topbar">
+    <button class="brand" data-goto="0" aria-label="Înapoi la început">
+      <span class="brand__mark"></span>TURKEY 2023
+    </button>
+    <nav class="dots" aria-label="Secțiuni"></nav>
+    <div class="topbar__tools">
+      <span class="counter" aria-live="polite"><b class="counter__cur">01</b> / <span class="counter__tot">08</span></span>
+      <button class="tool" id="btnSound" aria-pressed="false" title="Activează / dezactivează narațiunea (N)">
+        <svg viewBox="0 0 24 24" class="ico ico--off"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>
+        <svg viewBox="0 0 24 24" class="ico ico--on"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      </button>
+      <button class="tool" id="btnFullscreen" title="Ecran complet (F)">
+        <svg viewBox="0 0 24 24" class="ico"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <button class="arrow arrow--prev" aria-label="Pagina anterioară">
+    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <button class="arrow arrow--next" aria-label="Pagina următoare">
+    <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+
+  <!-- Player narațiune -->
+  <aside class="voice" aria-label="Narațiune audio">
+    <div class="voice__controls">
+      <button class="vbtn" id="vPlay" title="Redă narațiunea"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button>
+      <button class="vbtn" id="vPause" title="Pauză"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
+      <button class="vbtn" id="vStop" title="Oprește"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
+      <label class="voice__rate" title="Viteza vocii">
+        <span>Viteză</span>
+        <input type="range" id="vRate" min="0.7" max="1.4" step="0.05" value="1">
+        <output id="vRateOut">1.0×</output>
+      </label>
+      <button class="vbtn vbtn--text" id="vCaptions" aria-pressed="true" title="Afișează textul rostit">CC</button>
+    </div>
+    <p class="voice__status" id="vStatus">Narațiunea este oprită.</p>
+  </aside>
+  <div class="caption" id="caption" aria-live="polite"></div>
+
+  <!-- ============ SLIDE-URI ============ -->
+  <main class="deck" id="deck">
+
+    <!-- 01 — INTRODUCERE -->
+    <section class="slide slide--intro is-active" data-title="Introducere">
+      <div class="intro__bg parallax" data-depth="0.6">
+        <img data-photo="hero" alt="">
+      </div>
+      <div class="intro__shade"></div>
+      <div class="intro__grain"></div>
+      <div class="intro__content">
+        <p class="intro__kicker reveal" style="--d:.2s">Un documentar digital</p>
+        <h1 class="intro__title">
+          <span class="line"><span class="reveal-up" style="--d:.45s">TURKEY 2023</span></span>
+          <span class="line line--sub"><span class="reveal-up" style="--d:.75s">When the Earth Shook</span></span>
+        </h1>
+        <p class="intro__date reveal" style="--d:1.15s">6 FEBRUARY 2023 <i>|</i> TÜRKİYE – SYRIA</p>
+        <p class="intro__desc reveal" style="--d:1.35s">The devastating earthquakes of February 6, 2023.<br><span>Cutremurele devastatoare din 6 februarie 2023, explicate pas cu pas.</span></p>
+        <div class="intro__actions reveal" style="--d:1.6s">
+          <button class="btn btn--primary" id="btnExplore">EXPLORE THE STORY <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <label class="switch">
+            <input type="checkbox" id="introVoice">
+            <span class="switch__track"><span class="switch__thumb"></span></span>
+            <span class="switch__label">Pornește cu narațiune audio în română</span>
+          </label>
+        </div>
+      </div>
+      <div class="seismo" aria-hidden="true"><svg viewBox="0 0 1200 80" preserveAspectRatio="none"><path id="seismoPath" d=""/></svg></div>
+      <figcaption class="credit credit--corner" data-credit="hero"></figcaption>
+    </section>
+
+    <!-- 02 — MOTIVAȚIE -->
+    <section class="slide slide--why" data-title="Motivație">
+      <div class="why__media">
+        <figure class="frame parallax" data-depth="0.25">
+          <img data-photo="motivation" alt="">
+        </figure>
+        <figcaption class="credit" data-credit="motivation"></figcaption>
+      </div>
+      <div class="why__text">
+        <p class="kicker"><span>02</span> Motivație</p>
+        <h2 class="h2">De ce am ales această temă?</h2>
+        <p class="lead">Când am văzut primele imagini din dimineața zilei de 6 februarie 2023, mi-a fost greu să înțeleg cum, în mai puțin de două minute, orașe întregi pot fi schimbate pentru totdeauna. Am vrut să înțeleg <em>de ce</em> s-a întâmplat, nu doar <em>ce</em> s-a întâmplat.</p>
+        <ol class="reasons">
+          <li>
+            <span class="reasons__n">01</span>
+            <div><h3>Impactul asupra oamenilor</h3>
+            <p>Peste 50.000 de victime doar în Turcia, peste 1,2 milioane de oameni rămași temporar fără casă și orașe care încă se reconstruiesc. Este unul dintre cele mai grave dezastre naturale ale secolului XXI.</p></div>
+          </li>
+          <li>
+            <span class="reasons__n">02</span>
+            <div><h3>Înțelegerea naturii</h3>
+            <p>Cutremurele nu sunt „ghinion”. Ele au cauze fizice clare — plăci tectonice, falii, tensiuni acumulate — pe care le putem studia și înțelege.</p></div>
+          </li>
+          <li>
+            <span class="reasons__n">03</span>
+            <div><h3>Prevenție și construcții sigure</h3>
+            <p>Diferența dintre o clădire care rezistă și una care se prăbușește ține de proiectare, materiale și respectarea normelor. Iar România, cu zona seismică Vrancea, are aceleași întrebări de pus.</p></div>
+          </li>
+          <li>
+            <span class="reasons__n">04</span>
+            <div><h3>Solidaritate internațională</h3>
+            <p>Echipe de salvare din zeci de țări — inclusiv din România — au venit să ajute. O tragedie a arătat și cât de mult contează să nu fim singuri.</p></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 03 — CE ESTE UN CUTREMUR -->
+    <section class="slide slide--science" data-title="Ce este un cutremur?">
+      <div class="science__head">
+        <p class="kicker"><span>03</span> Știința din spatele fenomenului</p>
+        <h2 class="h2">Pământul nu este niciodată complet nemișcat.</h2>
+        <p class="lead lead--narrow"><strong>Cutremurul</strong> este o mișcare bruscă a scoarței terestre, produsă atunci când rocile aflate sub tensiune se rup și eliberează energia acumulată sub formă de unde seismice.</p>
+      </div>
+
+      <div class="science__body">
+        <div class="diagram" id="diagram">
+          <svg viewBox="0 0 800 460" class="diagram__svg" role="img" aria-label="Secțiune prin scoarța terestră: două plăci separate de o falie, hipocentrul, epicentrul și undele seismice">
+            <defs>
+              <linearGradient id="gCrustL" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#3a4654"/><stop offset="1" stop-color="#1c2530"/>
+              </linearGradient>
+              <linearGradient id="gCrustR" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#4a3d33"/><stop offset="1" stop-color="#231c18"/>
+              </linearGradient>
+              <pattern id="pStrata" width="40" height="18" patternUnits="userSpaceOnUse">
+                <path d="M0 9 Q10 5 20 9 T40 9" fill="none" stroke="rgba(242,240,233,.07)" stroke-width="1"/>
+              </pattern>
+              <clipPath id="clipEarth"><rect x="0" y="120" width="800" height="340"/></clipPath>
+            </defs>
+
+            <!-- cer / suprafață -->
+            <rect x="0" y="0" width="800" height="120" fill="transparent"/>
+            <g class="houses" fill="none" stroke="#F2F0E9" stroke-width="1.4" opacity=".75">
+              <path class="house" d="M120 120v-26h22v26M116 96l15-12 15 12"/>
+              <path class="house" d="M170 120v-40h18v40M166 82l13-10 13 10"/>
+              <path class="house" d="M520 120v-34h26v34M516 88l17-12 17 12"/>
+              <path class="house" d="M600 120v-22h20v22M597 100l13-10 13 10"/>
+              <path class="house" d="M660 120v-46h16v46"/>
+            </g>
+
+            <g clip-path="url(#clipEarth)">
+              <!-- placa stângă -->
+              <g class="plate plate--left">
+                <path d="M-40 120 H392 L360 460 H-40 Z" fill="url(#gCrustL)"/>
+                <path d="M-40 120 H392 L360 460 H-40 Z" fill="url(#pStrata)"/>
+              </g>
+              <!-- placa dreaptă -->
+              <g class="plate plate--right">
+                <path d="M392 120 H840 V460 H360 Z" fill="url(#gCrustR)"/>
+                <path d="M392 120 H840 V460 H360 Z" fill="url(#pStrata)"/>
+              </g>
+              <!-- unde -->
+              <g class="waves" id="waves"></g>
+            </g>
+
+            <!-- falia -->
+            <path class="fault-line" d="M392 120 L360 460" stroke="#D68A54" stroke-width="2.5" stroke-dasharray="6 5" fill="none"/>
+            <!-- săgeți de mișcare -->
+            <g class="motion" stroke="#F2F0E9" stroke-width="1.6" fill="none" opacity=".8">
+              <path d="M300 200 h-60 m10 -7 l-10 7 10 7"/>
+              <path d="M460 260 h60 m-10 -7 l10 7 -10 7"/>
+            </g>
+            <!-- linie verticală hipocentru → epicentru -->
+            <path d="M378 300 V120" stroke="rgba(242,240,233,.45)" stroke-dasharray="3 5" fill="none"/>
+            <!-- epicentru -->
+            <g class="epi">
+              <circle cx="378" cy="120" r="7" fill="#9e2a2b"/>
+              <circle cx="378" cy="120" r="7" fill="none" stroke="#9e2a2b" class="pulse"/>
+            </g>
+            <!-- hipocentru -->
+            <g class="hypo">
+              <path d="M378 288 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1z" fill="#D68A54"/>
+            </g>
+            <text x="20" y="150" class="svg-label">SCOARȚA TERESTRĂ</text>
+            <text x="20" y="440" class="svg-label">≈ 10 km adâncime</text>
+          </svg>
+
+          <!-- hotspoturi interactive -->
+          <button class="hotspot" style="left:14%;top:62%" data-info="plate"><span>Placă tectonică</span></button>
+          <button class="hotspot" style="left:47.5%;top:47%" data-info="fault"><span>Falie</span></button>
+          <button class="hotspot" style="left:53%;top:68%" data-info="hypo"><span>Hipocentru</span></button>
+          <button class="hotspot" style="left:51%;top:20%" data-info="epi"><span>Epicentru</span></button>
+          <button class="hotspot" style="left:76%;top:80%" data-info="waves"><span>Unde seismice</span></button>
+        </div>
+
+        <div class="science__side">
+          <div class="info" id="infoPanel" aria-live="polite">
+            <p class="info__tag">Apasă pe o etichetă</p>
+            <h3 class="info__title">Explorează desenul</h3>
+            <p class="info__text">Fiecare etichetă din secțiunea prin scoarță explică un element al cutremurului. Apoi apasă pe „Declanșează ruptura” pentru a vedea ce se întâmplă.</p>
+          </div>
+          <button class="btn btn--line" id="btnQuake">
+            <svg viewBox="0 0 24 24"><path d="M2 12h4l2-6 4 12 3-9 2 3h5"/></svg> Declanșează ruptura
+          </button>
+          <div class="wavetypes">
+            <div><b>Unde P</b><span>primare · cele mai rapide · comprimă și dilată roca</span></div>
+            <div><b>Unde S</b><span>secundare · mai lente · mișcă roca perpendicular</span></div>
+            <div><b>Unde de suprafață</b><span>cele mai lente · cele mai distructive</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 — DE CE TURCIA -->
+    <section class="slide slide--tectonic" data-title="De ce Turcia?">
+      <div class="tectonic__map">
+        <div id="mapTectonic" class="map" role="region" aria-label="Hartă interactivă a plăcilor tectonice din jurul Turciei"></div>
+        <div class="map__legend">
+          <button data-fault="eaf"><i style="background:#D68A54"></i>Falia Est-Anatoliană</button>
+          <button data-fault="naf"><i style="background:#c9b8a0"></i>Falia Nord-Anatoliană</button>
+          <button data-fault="others"><i style="background:#8a96a3"></i>Alte limite de plăci</button>
+          <button data-fault="quakes"><i class="dot-red"></i>Epicentre 6 feb. 2023</button>
+        </div>
+        <p class="map__note">Trasee schematice ale faliilor, cu scop educativ. Epicentre: USGS.</p>
+      </div>
+      <div class="tectonic__text">
+        <p class="kicker"><span>04</span> Geografie și tectonică</p>
+        <h2 class="h2">A country between tectonic plates.</h2>
+        <p class="lead">Turcia este prinsă ca într-o menghină. Cea mai mare parte a țării se află pe <strong>Placa Anatoliană</strong>, o placă mică împinsă din mai multe direcții.</p>
+        <dl class="plates-list">
+          <div><dt>Placa Arabiei</dt><dd>Împinge spre nord cu ≈ 2 cm/an și se ciocnește de Eurasia.</dd></div>
+          <div><dt>Placa Africană</dt><dd>Se deplasează spre nord și coboară sub Anatolia, în Mediterana.</dd></div>
+          <div><dt>Placa Anatoliană</dt><dd>Este „stoarsă” spre vest, de-a lungul a două mari falii.</dd></div>
+          <div><dt>Falia Est-Anatoliană</dt><dd>Falie de decroșare: blocurile alunecă orizontal. Pe 6 februarie s-a rupt pe sute de kilometri.</dd></div>
+        </dl>
+        <div class="why-box">
+          <h3>De ce produc aceste mișcări cutremure?</h3>
+          <p>Plăcile nu alunecă lin. Frecarea le blochează, iar energia se acumulează ca într-un arc comprimat. Segmentul de falie din zona Kahramanmaraș nu mai produsese un cutremur atât de mare de sute de ani — tensiunea acumulată s-a eliberat aproape dintr-odată.</p>
+        </div>
+        <figure class="insar">
+          <img data-photo="insar" alt="">
+          <figcaption data-credit="insar" class="credit"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 05 — 6 FEBRUARIE 2023 -->
+    <section class="slide slide--day" data-title="6 februarie 2023">
+      <div class="day__bg"><img data-photo="islahiye" alt=""></div>
+      <div class="day__shade"></div>
+      <div class="day__inner">
+        <header class="day__head">
+          <p class="kicker kicker--light"><span>05</span> Momentul dezastrului</p>
+          <h2 class="day__title"><span class="mono">06.02.2023</span> — The Day Everything Changed.</h2>
+        </header>
+
+        <div class="clock" aria-hidden="true">
+          <span class="clock__time" id="clockTime">00:00</span>
+          <span class="clock__label">ora locală (UTC+3)</span>
+        </div>
+
+        <ol class="timeline" id="timeline">
+          <li class="tl-item" data-event="0">
+            <button>
+              <span class="tl-time">04:17</span>
+              <span class="tl-mag">M 7,8</span>
+              <span class="tl-place">Pazarcık, Kahramanmaraș</span>
+            </button>
+          </li>
+          <li class="tl-item" data-event="1">
+            <button>
+              <span class="tl-time">04:28</span>
+              <span class="tl-mag tl-mag--sm">M 6,7</span>
+              <span class="tl-place">+11 minute · Nurdağı</span>
+            </button>
+          </li>
+          <li class="tl-item" data-event="2">
+            <button>
+              <span class="tl-time">13:24</span>
+              <span class="tl-mag">M 7,5</span>
+              <span class="tl-place">Elbistan, Kahramanmaraș</span>
+            </button>
+          </li>
+          <span class="timeline__rail"><span class="timeline__fill"></span></span>
+        </ol>
+
+        <div class="day__grid">
+          <div class="day__map">
+            <div id="mapDay" class="map map--day" role="region" aria-label="Harta zonelor afectate"></div>
+          </div>
+          <article class="event-card" id="eventCard" aria-live="polite">
+            <p class="event-card__time"></p>
+            <h3 class="event-card__title"></h3>
+            <dl class="event-card__meta"></dl>
+            <p class="event-card__text"></p>
+            <a class="event-card__link" target="_blank" rel="noopener"></a>
+          </article>
+        </div>
+
+        <div class="compare">
+          <h3 class="compare__title">Două cutremure majore, nu unul</h3>
+          <table>
+            <thead><tr><th></th><th>Primul — 04:17</th><th>Al doilea — 13:24</th></tr></thead>
+            <tbody>
+              <tr><th>Magnitudine (USGS / AFAD)</th><td>7,8 / 7,7</td><td>7,5 / 7,6</td></tr>
+              <tr><th>Epicentru</th><td>Pazarcık</td><td>Elbistan (≈ 90 km nord)</td></tr>
+              <tr><th>Falie</th><td>Falia Est-Anatoliană</td><td>Falia Çardak–Sürgü</td></tr>
+              <tr><th>Lungimea rupturii</th><td>≈ 350 km</td><td>≈ 150 km</td></tr>
+              <tr><th>Energie eliberată</th><td>≈ 2,8× mai mare</td><td>referință</td></tr>
+            </tbody>
+          </table>
+          <div class="note-mag">
+            <h4>7,7 sau 7,8?</h4>
+            <p>Instituții diferite folosesc rețele de stații și metode de calcul diferite. AFAD (Turcia) a raportat 7,7, iar USGS (SUA) 7,8. Valorile inițiale se revizuiesc adesea în orele și zilele de după cutremur, pe măsură ce sosesc mai multe date. Ambele valori sunt corecte în cadrul propriei metode.</p>
+          </div>
+        </div>
+
+        <div class="why-destructive">
+          <h3>De ce au fost atât de distructive?</h3>
+          <ul>
+            <li><b>Adâncime mică</b> Focarele s-au aflat la doar ≈ 10 km sub suprafață, așa că undele au ajuns puternice la sol.</li>
+            <li><b>Ruptură foarte lungă</b> Sute de kilometri de falie s-au rupt, iar zguduirea a durat peste un minut.</li>
+            <li><b>Ora 04:17</b> Majoritatea oamenilor dormeau în case și nu au avut timp să iasă.</li>
+            <li><b>Iarnă</b> Temperaturi sub 0 °C, zăpadă și ploaie au îngreunat salvarea și viața în adăposturi.</li>
+            <li><b>Clădiri vulnerabile</b> Multe construcții vechi sau care nu respectau normele antiseismice s-au prăbușit.</li>
+            <li><b>Două șocuri majore</b> Al doilea cutremur a lovit clădiri deja avariate de primul.</li>
+          </ul>
+        </div>
+
+        <div class="filmstrip">
+          <figure><img data-photo="isar" alt=""><figcaption data-credit="isar" class="credit"></figcaption></figure>
+          <figure><img data-photo="antakya" alt=""><figcaption data-credit="antakya" class="credit"></figcaption></figure>
+          <figure><img data-photo="dogs" alt=""><figcaption data-credit="dogs" class="credit"></figcaption></figure>
+          <figure><img data-photo="islahiye" alt=""><figcaption data-credit="islahiye" class="credit"></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 — EFECTE -->
+    <section class="slide slide--impact" data-title="Efecte și consecințe">
+      <header class="impact__head">
+        <p class="kicker"><span>06</span> Efecte și consecințe</p>
+        <h2 class="h2">The Human and Environmental Impact.</h2>
+        <p class="lead lead--narrow">Cifrele de mai jos sunt bilanțuri oficiale. Fiecare dintre ele înseamnă oameni, familii și comunități întregi.</p>
+      </header>
+
+      <div class="impact__cols">
+        <div class="impact__col">
+          <h3 class="col-title"><span>A</span> Efecte asupra oamenilor</h3>
+          <div class="stats" id="statsHuman"></div>
+          <ul class="effects">
+            <li><b>Pierderi de vieți omenești</b> — cel mai mortal dezastru natural din istoria modernă a Turciei; în Siria au fost raportate alte mii de victime.</li>
+            <li><b>Familii fără locuințe</b> — oamenii au trăit în corturi, containere, hale sportive și moschei, la temperaturi negative.</li>
+            <li><b>Apă, hrană, servicii medicale</b> — spitale avariate, rețele de apă întrerupte și drumuri blocate au întârziat ajutorul în primele ore.</li>
+            <li><b>Comunități</b> — mulți au fost nevoiți să plece în alte orașe; școli închise, locuri de muncă pierdute, traume psihologice.</li>
+          </ul>
+          <figure class="impact__photo"><img data-photo="shelter" alt=""><figcaption data-credit="shelter" class="credit"></figcaption></figure>
+        </div>
+
+        <div class="impact__col">
+          <h3 class="col-title"><span>B</span> Efecte asupra mediului și infrastructurii</h3>
+          <div class="stats" id="statsEnv"></div>
+          <div class="chart-wrap">
+            <p class="chart-title">Pagube fizice directe în Turcia — 34,2 miliarde $</p>
+            <canvas id="chartDamage" height="220" aria-label="Grafic al pagubelor pe categorii"></canvas>
+            <p class="chart-src" id="chartDamageSrc"></p>
+          </div>
+          <ul class="effects">
+            <li><b>Clădiri și infrastructură</b> — sute de mii de locuințe prăbușite sau grav avariate; drumuri, poduri, aeroportul Hatay afectate.</li>
+            <li><b>Alunecări de teren</b> — versanți prăbușiți în zonele muntoase, inclusiv lângă Tepehan (Hatay).</li>
+            <li><b>Modificări ale suprafeței</b> — terenul s-a deplasat orizontal cu până la ≈ 7–8 m de-a lungul faliei; au apărut fisuri lungi și lichefieri ale solului (de ex. în portul İskenderun).</li>
+            <li><b>Rețele de utilități</b> — întreruperi de electricitate, apă și gaze; conducte rupte.</li>
+          </ul>
+          <figure class="impact__photo"><img data-photo="lights" alt=""><figcaption data-credit="lights" class="credit"></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 — ISTORIE ȘI PREVENȚIE -->
+    <section class="slide slide--history" data-title="Istorie și prevenție">
+      <header class="history__head">
+        <p class="kicker"><span>07</span> Istorie și prevenție</p>
+        <h2 class="h2">History repeats. Preparation matters.</h2>
+      </header>
+
+      <div class="history__timeline">
+        <div class="htl" id="htl" role="tablist" aria-label="Cutremure istorice"></div>
+        <div class="hdetail" id="hdetail" aria-live="polite">
+          <div class="hdetail__media"></div>
+          <div class="hdetail__text"></div>
+        </div>
+      </div>
+
+      <div class="chart-wrap chart-wrap--wide">
+        <p class="chart-title">Victime în Turcia — comparație (valori rotunjite)</p>
+        <canvas id="chartHistory" height="150" aria-label="Grafic comparativ al victimelor"></canvas>
+        <p class="chart-src">Surse: USGS, AFAD, NOAA NCEI. Pentru 1939 și 1999 bilanțurile diferă ușor între surse.</p>
+      </div>
+
+      <div class="learn">
+        <h3 class="learn__title">WHAT CAN WE LEARN?</h3>
+        <ol class="learn__list">
+          <li><svg viewBox="0 0 48 48"><path d="M8 42V18l16-10 16 10v24M8 42h32M18 42V28h12v14M8 26h32M8 34h32"/></svg><h4>Norme antiseismice</h4><p>Clădirile noi trebuie proiectate și construite exact după codul seismic, cu control real pe șantier.</p></li>
+          <li><svg viewBox="0 0 48 48"><path d="M10 42V10h28v32M10 10l28 32M38 10L10 42M6 42h36"/></svg><h4>Consolidarea clădirilor</h4><p>Clădirile vechi și cele cu risc seismic ridicat pot fi întărite înainte de următorul cutremur.</p></li>
+          <li><svg viewBox="0 0 48 48"><path d="M6 14l18-8 18 8-18 8z"/><path d="M12 17v10c0 4 6 7 12 7s12-3 12-7V17M42 14v14"/></svg><h4>Educația populației</h4><p>Exercițiile din școli și informarea corectă transformă panica în reacții rapide și corecte.</p></li>
+          <li><svg viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="26" rx="3"/><path d="M18 14V9h12v5M24 21v12M18 27h12"/></svg><h4>Kit de urgență</h4><p>Apă (≈ 4 litri/persoană/zi pentru 3 zile), conserve, lanternă, baterii, trusă medicală, fluier, copii după acte.</p></li>
+          <li><svg viewBox="0 0 48 48"><circle cx="16" cy="14" r="5"/><circle cx="32" cy="14" r="5"/><circle cx="24" cy="30" r="4"/><path d="M8 40c0-6 4-10 8-10M40 40c0-6-4-10-8-10M18 42c0-4 3-6 6-6s6 2 6 6"/></svg><h4>Plan familial</h4><p>Un loc de întâlnire stabilit dinainte, o persoană de contact din alt oraș și roluri clare pentru fiecare membru.</p></li>
+          <li><svg viewBox="0 0 48 48"><path d="M6 40h36M12 40V26h24v14M10 26h28"/><circle cx="20" cy="34" r="3"/><path d="M24 36h8"/></svg><h4>Comportament corect</h4><p><b>La pământ, acoperă-te, ține-te</b> (Drop, Cover, Hold on). Departe de ferestre. Nu folosi liftul. Nu fugi pe scări în timpul mișcării.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 08 — CONCLUZII -->
+    <section class="slide slide--end" data-title="Concluzii">
+      <div class="end__bg parallax" data-depth="0.4"><img data-photo="ending" alt=""></div>
+      <div class="end__shade"></div>
+      <div class="end__inner">
+        <div class="end__main">
+          <p class="kicker kicker--light"><span>08</span> Concluzii</p>
+          <h2 class="h2 h2--light">What remains after the shaking?</h2>
+          <div class="end__text">
+            <p>Lucrând la acest proiect, am înțeles că cele câteva zeci de secunde din 6 februarie 2023 au fost rezultatul unor procese care durează de milioane de ani. Placa Arabiei va continua să împingă spre nord, iar Falia Est-Anatoliană va produce din nou cutremure. Asta nu putem schimba.</p>
+            <p>Ce putem schimba este felul în care ne pregătim. Am văzut că, în aceeași zonă, unele clădiri au rămas în picioare, iar altele s-au prăbușit complet. Diferența a făcut-o, de multe ori, felul în care au fost construite. Am mai înțeles că educația contează: un elev care știe ce să facă în primele secunde poate să se salveze pe sine și pe alții.</p>
+            <p>Cutremurele nu pot fi oprite, dar efectele lor pot fi reduse prin <strong>pregătire</strong>, <strong>construcții sigure</strong> și <strong>educație</strong>. Pentru noi, care trăim în România, aceasta nu este o lecție despre altă țară — este o lecție despre noi.</p>
+          </div>
+          <blockquote class="quote">
+            <p>“Nature cannot be controlled.<br>Preparedness can save lives.”</p>
+          </blockquote>
+          <button class="btn btn--primary" id="btnReplay">
+            <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg> REPLAY THE EXPERIENCE
+          </button>
+        </div>
+        <aside class="biblio">
+          <h3>Bibliografie și surse</h3>
+          <ol class="biblio__list" id="sourcesList"></ol>
+          <h3>Fotografii</h3>
+          <ol class="biblio__list biblio__list--photos" id="photosList"></ol>
+          <p class="biblio__note">Toate fotografiile sunt reale, provin de pe Wikimedia Commons și sunt folosite conform licenței indicate (domeniu public sau Creative Commons cu atribuire).</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="noscript">Această prezentare are nevoie de JavaScript pentru navigare, hărți și narațiune.</p></noscript>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
